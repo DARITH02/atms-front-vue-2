@@ -5,6 +5,7 @@ import {
   BookOpen,
   CalendarCheck,
   DollarSign,
+  FileUp,
   History,
   Languages,
   LayoutDashboard,
@@ -39,11 +40,13 @@ const menuItems = computed(() =>
         { id: 'students', path: '/students', label: t('students'), icon: Users },
         { id: 'attendance', path: '/attendance', label: t('myAttendance'), icon: CalendarCheck },
         { id: 'payments', path: '/payments', label: t('paymentReport'), icon: DollarSign },
+        { id: 'documents', path: '/documents', label: t('documents'), icon: FileUp },
         { id: 'location', path: '/location', label: t('location'), icon: Navigation },
       ]
     : [
         { id: 'portal', path: '/portal', label: t('dashboard'), icon: LayoutDashboard },
         { id: 'checkin', path: '/checkin', label: t('checkIn'), icon: QrCode },
+        { id: 'documents', path: '/documents', label: t('documents'), icon: FileUp },
         { id: 'history', path: '/history', label: t('history'), icon: History },
         { id: 'location', path: '/location', label: t('location'), icon: Navigation },
       ],

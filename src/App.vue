@@ -1,14 +1,40 @@
 <script setup>
-import { onMounted } from 'vue';
+import { onBeforeUnmount, onMounted } from 'vue';
 import { RouterView } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import { Loader2 } from 'lucide-vue-next';
 import AppLayout from './components/AppLayout.vue';
 import { bootstrapApp, useAppState } from './stores/appState';
 
-const { loading, t } = useAppState();
+const route = useRoute();
+const router = useRouter();
+const { loading, state, t } = useAppState();
+
+function isPublicRoute() {
+  return route.meta.public === true;
+}
+
+function redirectIfUnauthorized() {
+  if (!state.user && !isPublicRoute()) {
+    router.replace('/login');
+  }
+}
+
+function handleUnauthorized() {
+  state.user = null;
+  if (route.path !== '/login') {
+    router.replace('/login');
+  }
+}
 
 onMounted(async () => {
+  window.addEventListener('auth:unauthorized', handleUnauthorized);
   await bootstrapApp();
+  redirectIfUnauthorized();
+});
+
+onBeforeUnmount(() => {
+  window.removeEventListener('auth:unauthorized', handleUnauthorized);
 });
 </script>
 

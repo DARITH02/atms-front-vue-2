@@ -12,6 +12,7 @@ import StudentPortal from './views/StudentPortal.vue';
 import StudentHistory from './views/StudentHistory.vue';
 import StudentCheckIn from './views/StudentCheckIn.vue';
 import LocationTracker from './views/LocationTracker.vue';
+import DocumentsPortal from './views/DocumentsPortal.vue';
 
 const routes = [
   { path: '/', redirect: () => (appState.user?.role === 'student' ? '/portal' : '/dashboard') },
@@ -23,6 +24,7 @@ const routes = [
   { path: '/scores/:classId', component: TeacherScores, meta: { role: 'teacher' } },
   { path: '/attendance', component: TeacherAttendance, meta: { role: 'teacher' } },
   { path: '/payments', component: TeacherPaymentReport, meta: { role: 'teacher' } },
+  { path: '/documents', component: DocumentsPortal },
   { path: '/portal', component: StudentPortal, meta: { role: 'student' } },
   { path: '/history', component: StudentHistory, meta: { role: 'student' } },
   { path: '/checkin', component: StudentCheckIn, meta: { public: true } },
