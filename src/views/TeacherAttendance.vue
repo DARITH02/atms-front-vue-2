@@ -43,6 +43,13 @@ function normalizeStatus(value) {
   return String(value || '').toLowerCase();
 }
 
+function statusLabel(value) {
+  const key = normalizeStatus(value);
+  return ['active', 'scheduled', 'completed', 'present', 'absent', 'late', 'absence', 'correction', 'status'].includes(key)
+    ? t(key)
+    : value || t('unknown');
+}
+
 function readName(value, fallback = t('unknown')) {
   if (!value) return fallback;
   if (typeof value === 'string') return value;
@@ -233,7 +240,7 @@ onMounted(fetchAttendance);
                 <td class="px-5 py-4 text-sm text-accent-muted">{{ formatTime(session.scheduled_start_time || session.start_time) }}</td>
                 <td class="px-5 py-4">
                   <span class="rounded-full px-3 py-1 text-xs font-bold bg-blue-500/10 text-blue-500">
-                    {{ session.attendance_status || session.status || t('scheduled') }}
+                    {{ statusLabel(session.attendance_status || session.status || 'scheduled') }}
                   </span>
                 </td>
               </tr>
@@ -257,8 +264,8 @@ onMounted(fetchAttendance);
           </select>
           <select v-model="permissionForm.type" class="w-full rounded-xl bg-black/5 dark:bg-white/5 px-4 py-3 outline-none">
             <option value="late">{{ t('late') }}</option>
-            <option value="absence">{{ t('absent') }}</option>
-            <option value="correction">{{ t('status') }}</option>
+            <option value="absence">{{ t('absence') }}</option>
+            <option value="correction">{{ t('correction') }}</option>
           </select>
           <textarea
             v-model="permissionForm.reason"
@@ -272,7 +279,7 @@ onMounted(fetchAttendance);
 
         <div v-if="corrections.length" class="mt-6 space-y-3">
           <div v-for="item in corrections.slice(0, 3)" :key="item.id" class="rounded-xl bg-black/5 dark:bg-white/5 p-3 text-sm">
-            <p class="font-bold">{{ item.type || t('status') }}</p>
+            <p class="font-bold">{{ statusLabel(item.type || 'status') }}</p>
             <p class="text-accent-muted">{{ item.reason }}</p>
           </div>
         </div>

@@ -92,6 +92,13 @@ function formatMoney(value) {
   }).format(value || 0);
 }
 
+function statusLabel(value) {
+  const key = String(value || '').toLowerCase();
+  return ['active', 'scheduled', 'completed', 'present', 'absent', 'late', 'absence', 'correction'].includes(key)
+    ? t(key)
+    : value || t('unknown');
+}
+
 function readRows(payload) {
   return payload?.data || payload?.sessions || payload?.items || payload || [];
 }
@@ -197,7 +204,7 @@ onMounted(fetchSessions);
               <td class="px-5 py-4 text-sm text-accent-muted">{{ formatTime(session.scheduled_start_time || session.start_time) }}</td>
               <td class="px-5 py-4">
                 <span class="rounded-full bg-blue-500/10 px-3 py-1 text-xs font-bold text-blue-500">
-                  {{ session.attendance_status || session.status || t('completed') }}
+                  {{ statusLabel(session.attendance_status || session.status || 'completed') }}
                 </span>
               </td>
               <td class="px-5 py-4 text-right font-black">{{ readAttendanceCount(session) }}</td>

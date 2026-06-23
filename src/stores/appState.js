@@ -10,6 +10,7 @@ const en = {
   active: 'Active',
   scheduled: 'Scheduled',
   completed: 'Completed',
+  all: 'All',
   attendance: 'Attendance Rate',
   riskIndex: 'Classes',
   cohortDensity: 'Students',
@@ -149,6 +150,8 @@ const en = {
   reasonRequired: 'Please enter a reason.',
   removeAttendanceConfirm: 'Remove this attendance record?',
   currencyUsd: 'USD',
+  absence: 'Absence',
+  correction: 'Correction',
   logoAlt: 'Logo',
   universityLogoAlt: 'University Logo',
   emailOrPhonePlaceholder: 'name@university.edu or Phone',
@@ -163,6 +166,12 @@ const en = {
   updateSessionStatusFailed: 'Failed to update session status',
   roleMismatch: 'This account is registered as',
   notAsRole: 'not as',
+  demoAccess: 'Demo access',
+  useDemoTeacher: 'Use demo teacher',
+  useDemoStudent: 'Use demo student',
+  demoTeacherAccount: 'Teacher demo',
+  demoStudentAccount: 'Student demo',
+  demoCredentialsHint: 'Use these demo accounts to preview the interface without backend credentials.',
 };
 
 const kh = {
@@ -173,6 +182,7 @@ const kh = {
   active: 'កំពុងដំណើរការ',
   scheduled: 'បានកំណត់ពេល',
   completed: 'បានបញ្ចប់',
+  all: 'ទាំងអស់',
   attendance: 'អត្រាវត្តមាន',
   riskIndex: 'ថ្នាក់សិក្សា',
   cohortDensity: 'និស្សិត',
@@ -312,6 +322,8 @@ const kh = {
   reasonRequired: 'សូមបញ្ចូលមូលហេតុ។',
   removeAttendanceConfirm: 'តើអ្នកចង់លុបកំណត់ត្រាវត្តមាននេះឬ?',
   currencyUsd: 'ដុល្លារ​អាមេរិក',
+  absence: 'អវត្តមាន',
+  correction: 'ការកែតម្រូវ',
   logoAlt: 'និមិត្តសញ្ញា',
   universityLogoAlt: 'និមិត្តសញ្ញាសាកលវិទ្យាល័យ',
   emailOrPhonePlaceholder: 'អ៊ីមែលសាកលវិទ្យាល័យ ឬលេខទូរស័ព្ទ',
@@ -326,9 +338,42 @@ const kh = {
   updateSessionStatusFailed: 'មិនអាចធ្វើបច្ចុប្បន្នភាពស្ថានភាពវគ្គបានទេ',
   roleMismatch: 'គណនីនេះត្រូវបានចុះបញ្ជីជា',
   notAsRole: 'មិនមែនជា',
+  demoAccess: 'ចូលប្រើសាកល្បង',
+  useDemoTeacher: 'ប្រើគណនីសាស្ត្រាចារ្យសាកល្បង',
+  useDemoStudent: 'ប្រើគណនីនិស្សិតសាកល្បង',
+  demoTeacherAccount: 'គណនីសាស្ត្រាចារ្យសាកល្បង',
+  demoStudentAccount: 'គណនីនិស្សិតសាកល្បង',
+  demoCredentialsHint: 'ប្រើគណនីសាកល្បងទាំងនេះ ដើម្បីមើលផ្ទៃប្រើប្រាស់ដោយមិនចាំបាច់មានគណនីពីម៉ាស៊ីនមេ។',
 };
 
 const translations = { en, kh };
+
+const demoAccounts = {
+  teacher: {
+    email: 'teacher@demo.hru',
+    password: 'demo123',
+    user: {
+      id: 'demo-teacher',
+      name: 'Demo Teacher',
+      email: 'teacher@demo.hru',
+      role: 'teacher',
+    },
+  },
+  student: {
+    email: 'student@demo.hru',
+    password: 'STD-DEMO',
+    user: {
+      id: 'demo-student',
+      name: 'Demo Student',
+      email: 'student@demo.hru',
+      student_id: 'STD-DEMO',
+      code: 'STD-DEMO',
+      role: 'student',
+    },
+  },
+};
+
+const DEMO_TOKEN = 'demo-ui-token';
 
 export const appState = reactive({
   lang: localStorage.getItem('lang') || 'en',
@@ -362,10 +407,24 @@ export function useAppState() {
   const t = (key) => translations[appState.lang]?.[key] || translations.en[key] || key;
 
   const login = async (credentials) => {
+    const requestedRole = credentials.role?.toLowerCase();
+    const demo = demoAccounts[requestedRole];
+    const submittedSecret = credentials.student_code || credentials.password;
+
+    if (
+      demo &&
+      credentials.email?.trim().toLowerCase() === demo.email &&
+      submittedSecret === demo.password
+    ) {
+      localStorage.setItem('token', DEMO_TOKEN);
+      localStorage.setItem('demo_user', JSON.stringify(demo.user));
+      appState.user = demo.user;
+      return { success: true };
+    }
+
     try {
       const res = await api.post('/login', credentials);
       const { token, user } = res.data;
-      const requestedRole = credentials.role?.toLowerCase();
       const returnedRole = user?.role?.toLowerCase();
 
       if (requestedRole && returnedRole && returnedRole !== requestedRole) {
@@ -376,6 +435,7 @@ export function useAppState() {
       }
 
       localStorage.setItem('token', token);
+      localStorage.removeItem('demo_user');
       appState.user = user;
       return { success: true };
     } catch (err) {
@@ -385,11 +445,14 @@ export function useAppState() {
 
   const logout = async () => {
     try {
-      await api.post('/logout');
+      if (localStorage.getItem('token') !== DEMO_TOKEN) {
+        await api.post('/logout');
+      }
     } catch (err) {
       console.error('Logout error', err);
     } finally {
       localStorage.removeItem('token');
+      localStorage.removeItem('demo_user');
       appState.user = null;
     }
   };
@@ -411,6 +474,7 @@ export function useAppState() {
       appState.theme = appState.theme === 'dark' ? 'light' : 'dark';
     },
     triggerAlert: (key) => window.alert(t(key)),
+    demoAccounts,
   };
 }
 
@@ -418,6 +482,16 @@ export async function bootstrapApp() {
   const checkAuth = async () => {
     const token = localStorage.getItem('token');
     if (!token) return;
+
+    if (token === DEMO_TOKEN) {
+      try {
+        appState.user = JSON.parse(localStorage.getItem('demo_user'));
+      } catch (err) {
+        localStorage.removeItem('token');
+        localStorage.removeItem('demo_user');
+      }
+      return;
+    }
 
     try {
       const res = await api.get('/profile');

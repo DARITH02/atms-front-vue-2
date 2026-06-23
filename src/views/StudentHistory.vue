@@ -13,6 +13,13 @@ const filtered = computed(() =>
   records.value.filter((record) => filter.value === 'all' || String(record.status || '').toLowerCase() === filter.value),
 );
 
+function statusLabel(value) {
+  const key = String(value || '').toLowerCase();
+  return ['active', 'scheduled', 'completed', 'present', 'absent', 'late', 'absence', 'correction'].includes(key)
+    ? t(key)
+    : value || t('unknown');
+}
+
 onMounted(async () => {
   try {
     const res = await api.get('/student/history');
@@ -53,7 +60,7 @@ onMounted(async () => {
         <div class="flex items-center gap-2 font-bold" :class="String(record.status).toLowerCase() === 'present' ? 'text-green-500' : 'text-red-500'">
           <CheckCircle2 v-if="String(record.status).toLowerCase() === 'present'" class="w-5 h-5" />
           <XCircle v-else class="w-5 h-5" />
-          {{ record.status || t('unknown') }}
+          {{ statusLabel(record.status) }}
         </div>
       </div>
       <div v-if="filtered.length === 0" class="glass p-10 rounded-2xl text-center text-accent-muted">

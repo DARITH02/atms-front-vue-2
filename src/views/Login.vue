@@ -5,7 +5,7 @@ import { AlertCircle, ArrowRight, GraduationCap, Loader2, UserCircle } from 'luc
 import { useAppState } from '../stores/appState';
 
 const router = useRouter();
-const { branding, login, t, triggerAlert } = useAppState();
+const { branding, demoAccounts, login, t, triggerAlert } = useAppState();
 const email = ref('');
 const password = ref('');
 const role = ref(null);
@@ -30,6 +30,30 @@ async function handleSubmit() {
   } else {
     triggerAlert('loginSuccess');
     router.push(role.value === 'student' ? '/portal' : '/dashboard');
+  }
+  loading.value = false;
+}
+
+async function useDemo(demoRole) {
+  role.value = demoRole;
+  email.value = demoAccounts[demoRole].email;
+  password.value = demoAccounts[demoRole].password;
+  loading.value = true;
+  error.value = '';
+
+  const res = await login({
+    email: demoAccounts[demoRole].email,
+    password: demoAccounts[demoRole].password,
+    student_code: demoRole === 'student' ? demoAccounts[demoRole].password : undefined,
+    role: demoRole,
+  });
+
+  if (!res.success) {
+    error.value = res.message;
+    triggerAlert('loginFailed');
+  } else {
+    triggerAlert('loginSuccess');
+    router.push(demoRole === 'student' ? '/portal' : '/dashboard');
   }
   loading.value = false;
 }
@@ -88,6 +112,25 @@ async function handleSubmit() {
           <ArrowRight class="w-5 h-5 text-accent-muted group-hover:text-blue-600 group-hover:translate-x-1 transition-all" />
         </button>
       </div>
+
+      <div class="mt-8 rounded-2xl bg-blue-600/10 border border-blue-600/15 p-4">
+        <p class="text-xs font-black uppercase tracking-[0.2em] text-blue-600">{{ t('demoAccess') }}</p>
+        <p class="mt-1 text-xs text-accent-muted">{{ t('demoCredentialsHint') }}</p>
+        <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <button
+            class="rounded-xl bg-blue-600 px-4 py-3 text-sm font-bold text-white hover:bg-blue-700 transition-colors"
+            @click="useDemo('teacher')"
+          >
+            {{ t('useDemoTeacher') }}
+          </button>
+          <button
+            class="rounded-xl bg-black/5 dark:bg-white/10 px-4 py-3 text-sm font-bold hover:bg-black/10 dark:hover:bg-white/15 transition-colors"
+            @click="useDemo('student')"
+          >
+            {{ t('useDemoStudent') }}
+          </button>
+        </div>
+      </div>
       <p class="text-xs text-center mt-8">{{ t('copyright') }} <span class="font-bold">HRU</span> | 2026 @Darith</p>
     </div>
 
@@ -103,6 +146,19 @@ async function handleSubmit() {
       </div>
 
       <form class="space-y-5" @submit.prevent="handleSubmit">
+        <div class="rounded-2xl bg-blue-600/10 border border-blue-600/15 p-4 text-xs">
+          <p class="font-black uppercase tracking-[0.2em] text-blue-600">{{ t('demoAccess') }}</p>
+          <div class="mt-2 space-y-1 text-accent-muted">
+            <p>
+              <span class="font-bold text-accent">{{ t('demoTeacherAccount') }}:</span>
+              {{ demoAccounts.teacher.email }} / {{ demoAccounts.teacher.password }}
+            </p>
+            <p>
+              <span class="font-bold text-accent">{{ t('demoStudentAccount') }}:</span>
+              {{ demoAccounts.student.email }} / {{ demoAccounts.student.password }}
+            </p>
+          </div>
+        </div>
         <div class="space-y-2">
           <label class="text-xs font-bold uppercase tracking-widest text-accent-muted">{{ t('emailIdentity') }} / Phone</label>
           <input v-model="email" type="text" required class="w-full bg-black/5 dark:bg-white/5 border border-black/10 rounded-xl px-4 py-3 focus:border-blue-600 focus:outline-none" :placeholder="t('emailOrPhonePlaceholder')" />

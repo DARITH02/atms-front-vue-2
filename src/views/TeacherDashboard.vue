@@ -28,6 +28,13 @@ function statusName(session) {
   return typeof session.status === 'object' ? session.status?.name : session.status;
 }
 
+function statusLabel(value) {
+  const key = String(value || '').toLowerCase();
+  return ['active', 'scheduled', 'completed', 'present', 'absent', 'late'].includes(key)
+    ? t(key)
+    : value || t('unknown');
+}
+
 function subjectName(session) {
   return typeof session.subject === 'object' ? session.subject?.name || t('unknown') : session.subject || t('unknown');
 }
@@ -127,7 +134,7 @@ onMounted(fetchData);
                       <Clock class="w-3 h-3" /> {{ session.start_time || session.time }}
                     </span>
                     <span class="text-[10px] uppercase tracking-wider font-bold px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-500">
-                      {{ statusName(session) }}
+                      {{ statusLabel(statusName(session)) }}
                     </span>
                   </div>
                 </div>

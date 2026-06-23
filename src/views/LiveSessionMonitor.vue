@@ -57,6 +57,14 @@ function normalizeStatus(value) {
   return String(value || '').toLowerCase();
 }
 
+function statusLabel(value) {
+  const key = normalizeStatus(value);
+  if (key === 'livenow') return t('liveNow');
+  return ['active', 'scheduled', 'completed', 'present', 'absent', 'late', 'absence', 'correction'].includes(key)
+    ? t(key)
+    : value || t('unknown');
+}
+
 function readName(value, fallback = t('unknown')) {
   if (!value) return fallback;
   if (typeof value === 'string') return value;
@@ -212,7 +220,7 @@ onBeforeUnmount(() => {
               {{ formatTime(session?.start_time || session?.scheduled_start_time) }} - {{ formatTime(session?.end_time || session?.scheduled_end_time) }}
             </span>
             <span class="rounded-xl bg-green-500/10 px-3 py-2 text-green-500 font-bold">
-              {{ session?.status?.name || session?.status || t('liveNow') }}
+              {{ statusLabel(session?.status?.name || session?.status || 'liveNow') }}
             </span>
           </div>
         </div>
@@ -287,7 +295,7 @@ onBeforeUnmount(() => {
               <td class="px-5 py-4 font-bold">{{ studentName(record) }}</td>
               <td class="px-5 py-4">
                 <span class="rounded-full px-3 py-1 text-xs font-bold" :class="normalizeStatus(record.status || record.attendance_status) === 'present' ? 'bg-green-500/10 text-green-500' : 'bg-red-500/10 text-red-500'">
-                  {{ record.status || record.attendance_status || t('present') }}
+                  {{ statusLabel(record.status || record.attendance_status || 'present') }}
                 </span>
               </td>
               <td class="px-5 py-4 text-sm text-accent-muted">{{ formatTime(record.check_in_time || record.created_at) }}</td>

@@ -26,6 +26,13 @@ function statusName(session) {
   return typeof session.status === 'object' ? session.status?.name || '' : session.status || '';
 }
 
+function statusLabel(value) {
+  const key = String(value || '').toLowerCase();
+  return ['active', 'scheduled', 'completed', 'present', 'absent', 'late'].includes(key)
+    ? t(key)
+    : value || t('unknown');
+}
+
 function subjectName(session) {
   return typeof session.subject === 'object' ? session.subject?.name || t('unknown') : session.subject || t('unknown');
 }
@@ -75,7 +82,7 @@ onMounted(fetchSessions);
     <div class="glass p-8 rounded-3xl">
       <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div>
-          <p class="text-xs uppercase tracking-[0.2em] text-blue-600 font-black">{{ statusName(selectedSession) }}</p>
+          <p class="text-xs uppercase tracking-[0.2em] text-blue-600 font-black">{{ statusLabel(statusName(selectedSession)) }}</p>
           <h2 class="text-3xl font-black mt-2">{{ subjectName(selectedSession) }}</h2>
           <p class="text-accent-muted mt-2">
             {{ formatDate(selectedSession.start_time) }} · {{ formatTime(selectedSession.start_time) }} - {{ formatTime(selectedSession.end_time) }}
