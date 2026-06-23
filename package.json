@@ -1,0 +1,29 @@
+{
+  "name": "hru-ats-vue",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port=3000 --host=0.0.0.0",
+    "build": "vite build",
+    "preview": "vite preview",
+    "clean": "rimraf dist"
+  },
+  "dependencies": {
+    "@tailwindcss/vite": "^4.1.14",
+    "axios": "^1.14.0",
+    "date-fns": "^4.1.0",
+    "lucide-vue-next": "^0.546.0",
+    "qrcode.vue": "^3.6.0",
+    "rimraf": "^6.0.1",
+    "vue": "^3.5.22",
+    "vue-router": "^4.6.3",
+    "vite": "^6.2.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^5.2.4",
+    "autoprefixer": "^10.4.21",
+    "tailwindcss": "^4.1.14",
+    "vite": "^6.2.0"
+  }
+}
